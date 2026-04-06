@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="순천부영초 음식물 쓰레기 관리대장">
+    <meta property="og:description" content="폐기물관리법에 따른 발생 및 처리 기록부">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?q=80&w=200&auto=format&fit=crop">
+
+    <title>음식물 쓰레기 관리대장</title>
+
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #27ae60;
+            --bg-color: #f4f7f6;
+            --border-color: #dee2e6;
+            --warning-color: #e67e22;
+        }
+        
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: var(--bg-color); margin: 0; padding: 10px; color: var(--primary-color); line-height: 1.5; }
+        
+        .container { max-width: 650px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); position: relative; }
+        
+        /* 상단 탭 및 컨트롤 */
+        .top-controls { position: absolute; top: 15px; right: 20px; display: flex; gap: 8px; }
+        .ctrl-btn { padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; border: 1px solid var(--border-color); background: white; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s; }
+        .ctrl-btn:hover { background: #f8f9fa; transform: translateY(-1px); }
+        
+        /* 설정 패널 */
+        #settingsPanel { display: none; background: #fff; border: 2px solid var(--accent-color); padding: 15px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 100; }
+
+        /* 헤더 섹션 */
+        header { text-align: center; border-bottom: 2px solid var(--accent-color); padding-bottom: 15px; margin-bottom: 25px; margin-top: 35px; }
+        h1 { font-size: 1.5rem; margin: 0 0 5px 0; color: var(--primary-color); }
+        .school-info { font-size: 1.1rem; color: #7f8c8d; font-weight: bold; margin-top: 10px; }
+
+        /* 입력 폼 */
+        .input-card { background: #fff; border: 2px solid var(--accent-color); padding: 20px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 4px 15px rgba(39, 174, 96, 0.1); }
+        .form-title { font-size: 1.1rem; font-weight: bold; margin-bottom: 18px; color: var(--accent-color); display: flex; align-items: center; gap: 8px; }
+        .form-title::before { content: '📝'; }
+        
+        .grid-form { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .full-width { grid-column: span 2; }
+        
+        .field { margin-bottom: 5px; }
+        label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; color: #4a5568; }
+        input, select { width: 100%; padding: 12px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 1rem; }
+        input:focus { border-color: var(--accent-color); outline: none; box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1); }
+        
+        .btn-submit { width: 100%; padding: 16px; background: var(--accent-color); color: white; border: none; border-radius: 10px; font-size: 1.1rem; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(39, 174, 96, 0.2); margin-top: 10px; transition: background 0.2s; }
+        .btn-submit:hover { background: #219150; }
+        .btn-submit:active { transform: translateY(1px); }
+        
+        /* 리스트 영역 */
+        .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 5px; }
+        .list-header h3 { font-size: 1.1rem; margin: 0; }
+        
+        .table-wrapper { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 10px; margin-bottom: 30px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 500px; }
+        th { background: #f8f9fa; padding: 12px; font-weight: 600; border-bottom: 2px solid var(--border-color); text-align: center; }
+        td { padding: 12px; text-align: center; border-bottom: 1px solid var(--border-color); }
+        
+        .del-btn { color: #e74c3c; background: none; border: 1px solid #e74c3c; padding: 4px 8px; border-radius: 5px; cursor: pointer; font-size: 0.75rem; transition: all 0.2s; }
+        .del-btn:hover { background: #e74c3c; color: white; }
+        .empty-msg { padding: 40px; text-align: center; color: #a0aec0; }
+
+        /* 통계 대시보드 */
+        .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; padding-top: 20px; border-top: 1px dashed var(--border-color); }
+        .stat-card { background: #f8fafc; padding: 20px 15px; border-radius: 12px; border: 1px solid #e2e8f0; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+        .stat-card span { display: block; font-size: 0.85rem; color: #64748b; margin-bottom: 10px; font-weight: 600; }
+        .stat-card strong { font-size: 1.6rem; color: var(--primary-color); font-weight: 800; }
+        .stat-card em { font-style: normal; font-size: 0.95rem; margin-left: 3px; color: #475569; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; padding: 0; }
+            .container { max-width: 100%; box-shadow: none; border: none; padding: 0; }
+            header { margin-top: 0; }
+            th, td { border: 1px solid #000 !important; }
+            .dashboard { border-top: 1px solid #000; }
+            .stat-card { border: 1px solid #000; background: white; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="top-controls no-print">
+        <button class="ctrl-btn" onclick="toggleSettings()">⚙️ 학교명 변경</button>
+        <button class="ctrl-btn" onclick="window.print()">🖨️ 인쇄</button>
+    </div>
+
+    <!-- 설정 패널 -->
+    <div id="settingsPanel" class="no-print">
+        <h4 style="margin:0 0 12px 0">학교 정보 설정</h4>
+        <div class="field">
+            <label>학교/기관명</label>
+            <input type="text" id="schoolNameInput">
+        </div>
+        <button class="btn-submit" style="background:#34495e" onclick="saveSettings()">설정 저장</button>
+    </div>
+
+    <header>
+        <h1 id="mainTitle">음식물 쓰레기 관리대장</h1>
+        <div class="school-info" id="displaySchoolName">순천부영초등학교</div>
+    </header>
+
+    <!-- 입력부 -->
+    <div class="input-card no-print">
+        <div class="form-title">새로운 배출 기록 등록</div>
+        <div class="grid-form">
+            <div class="field">
+                <label>배출 날짜</label>
+                <input type="date" id="date">
+            </div>
+            <div class="field">
+                <label>발생 중량 (kg)</label>
+                <input type="number" id="weight" step="0.1" placeholder="0.0">
+            </div>
+            <div class="field full-width">
+                <label>처리 방식</label>
+                <select id="method">
+                    <option value="자가처리(미생물 발효/분해)" selected>자가처리(미생물 발효/분해)</option>
+                    <option value="위탁처리(재활용)">위탁처리(재활용)</option>
+                    <option value="기타 자체처리">기타 자체처리</option>
+                </select>
+            </div>
+            <div class="field full-width">
+                <label>폐기물 종류</label>
+                <input type="text" id="type" value="음식물류폐기물(고상)">
+            </div>
+        </div>
+        <button class="btn-submit" onclick="addEntry()">기록 등록하기</button>
+    </div>
+
+    <!-- 최근 현황 리스트 -->
+    <div class="list-header">
+        <h3>🗓️ 최근 배출 기록</h3>
+        <span class="no-print" style="font-size:0.75rem; color:#888;">* 브라우저에 자동 저장됩니다.</span>
+    </div>
+
+    <div class="table-wrapper">
+        <table id="recordTable">
+            <thead>
+                <tr>
+                    <th>날짜</th>
+                    <th>중량(kg)</th>
+                    <th>처리방식</th>
+                    <th>종류</th>
+                    <th class="no-print">삭제</th>
+                </tr>
+            </thead>
+            <tbody id="logBody"></tbody>
+        </table>
+        <div id="emptyMsg" class="empty-msg">기록이 없습니다.</div>
+    </div>
+
+    <!-- 통계 대시보드 -->
+    <div class="dashboard">
+        <div class="stat-card">
+            <span>이번 달 배출 합계</span>
+            <strong id="monthTotal">0.0</strong><em>kg</em>
+        </div>
+        <div class="stat-card">
+            <span>올해 누적 합계</span>
+            <strong id="yearTotal">0.0</strong><em>kg</em>
+        </div>
+    </div>
+</div>
+
+<script>
+    let records = JSON.parse(localStorage.getItem('food_waste_records')) || [];
+    let config = JSON.parse(localStorage.getItem('food_waste_config')) || {
+        schoolName: "순천부영초등학교"
+    };
+
+    document.getElementById('date').value = new Date().toISOString().substring(0, 10);
+
+    function toggleSettings() {
+        const p = document.getElementById('settingsPanel');
+        p.style.display = p.style.display === 'block' ? 'none' : 'block';
+        if(p.style.display === 'block') {
+            document.getElementById('schoolNameInput').value = config.schoolName;
+        }
+    }
+
+    function saveSettings() {
+        config.schoolName = document.getElementById('schoolNameInput').value || "순천부영초등학교";
+        localStorage.setItem('food_waste_config', JSON.stringify(config));
+        updateDisplay();
+        toggleSettings();
+    }
+
+    function addEntry() {
+        const date = document.getElementById('date').value;
+        const weight = parseFloat(document.getElementById('weight').value);
+        const method = document.getElementById('method').value;
+        const type = document.getElementById('type').value;
+
+        if(!date || isNaN(weight) || weight <= 0) {
+            alert("정확한 날짜와 중량을 입력해주세요.");
+            return;
+        }
+
+        const newEntry = { id: Date.now(), date, weight, method, type };
+        records.push(newEntry);
+        saveAndRender();
+        
+        document.getElementById('weight').value = "";
+    }
+
+    function deleteEntry(id) {
+        if(confirm("이 기록을 삭제하시겠습니까?")) {
+            records = records.filter(r => r.id !== id);
+            saveAndRender();
+        }
+    }
+
+    function saveAndRender() {
+        localStorage.setItem('food_waste_records', JSON.stringify(records));
+        updateDisplay();
+    }
+
+    function updateDisplay() {
+        document.getElementById('displaySchoolName').innerText = config.schoolName;
+        const tbody = document.getElementById('logBody');
+        const emptyMsg = document.getElementById('emptyMsg');
+        tbody.innerHTML = "";
+
+        if(records.length === 0) {
+            emptyMsg.style.display = "block";
+        } else {
+            emptyMsg.style.display = "none";
+        }
+
+        let mTotal = 0, yTotal = 0;
+        const now = new Date();
+        const currentMonth = now.getMonth();
+        const currentYear = now.getFullYear();
+
+        records.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(r => {
+            const rDate = new Date(r.date);
+            if(rDate.getFullYear() === currentYear) {
+                yTotal += r.weight;
+                if(rDate.getMonth() === currentMonth) {
+                    mTotal += r.weight;
+                }
+            }
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${r.date}</td>
+                <td><strong>${r.weight.toFixed(1)}</strong></td>
+                <td><span style="font-size:0.75rem">${r.method.replace('(재활용)', '')}</span></td>
+                <td><span style="font-size:0.8rem">${r.type}</span></td>
+                <td class="no-print"><button class="del-btn" onclick="deleteEntry(${r.id})">삭제</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('monthTotal').innerText = mTotal.toLocaleString(undefined, {minimumFractionDigits: 1});
+        document.getElementById('yearTotal').innerText = yTotal.toLocaleString(undefined, {minimumFractionDigits: 1});
+    }
+
+    updateDisplay();
+</script>
+
+</body>
+</html>

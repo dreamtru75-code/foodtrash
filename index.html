@@ -17,7 +17,6 @@
             --accent-color: #27ae60;
             --bg-color: #f4f7f6;
             --border-color: #dee2e6;
-            --warning-color: #e67e22;
         }
         
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -25,20 +24,20 @@
         
         .container { max-width: 650px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); position: relative; }
         
-        /* 상단 탭 및 컨트롤 */
+        /* 상단 컨트롤 */
         .top-controls { position: absolute; top: 15px; right: 20px; display: flex; gap: 8px; }
         .ctrl-btn { padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; border: 1px solid var(--border-color); background: white; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s; }
         .ctrl-btn:hover { background: #f8f9fa; transform: translateY(-1px); }
         
         /* 설정 패널 */
-        #settingsPanel { display: none; background: #fff; border: 2px solid var(--accent-color); padding: 15px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 100; }
+        #settingsPanel { display: none; background: #fff; border: 1px solid var(--border-color); padding: 15px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 100; }
 
         /* 헤더 섹션 */
         header { text-align: center; border-bottom: 2px solid var(--accent-color); padding-bottom: 15px; margin-bottom: 25px; margin-top: 35px; }
         h1 { font-size: 1.5rem; margin: 0 0 5px 0; color: var(--primary-color); }
         .school-info { font-size: 1.1rem; color: #7f8c8d; font-weight: bold; margin-top: 10px; }
 
-        /* 입력 폼 */
+        /* 입력 폼 (최상단) */
         .input-card { background: #fff; border: 2px solid var(--accent-color); padding: 20px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 4px 15px rgba(39, 174, 96, 0.1); }
         .form-title { font-size: 1.1rem; font-weight: bold; margin-bottom: 18px; color: var(--accent-color); display: flex; align-items: center; gap: 8px; }
         .form-title::before { content: '📝'; }
@@ -51,38 +50,65 @@
         input, select { width: 100%; padding: 12px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 1rem; }
         input:focus { border-color: var(--accent-color); outline: none; box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1); }
         
-        .btn-submit { width: 100%; padding: 16px; background: var(--accent-color); color: white; border: none; border-radius: 10px; font-size: 1.1rem; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(39, 174, 96, 0.2); margin-top: 10px; transition: background 0.2s; }
+        .btn-submit { width: 100%; padding: 16px; background: var(--accent-color); color: white; border: none; border-radius: 10px; font-size: 1.1rem; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(39, 174, 96, 0.2); margin-top: 10px; }
         .btn-submit:hover { background: #219150; }
-        .btn-submit:active { transform: translateY(1px); }
         
         /* 리스트 영역 */
         .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 5px; }
         .list-header h3 { font-size: 1.1rem; margin: 0; }
         
-        .table-wrapper { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 10px; margin-bottom: 30px; }
+        .table-wrapper { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 10px; margin-bottom: 20px; }
         table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 500px; }
         th { background: #f8f9fa; padding: 12px; font-weight: 600; border-bottom: 2px solid var(--border-color); text-align: center; }
         td { padding: 12px; text-align: center; border-bottom: 1px solid var(--border-color); }
         
-        .del-btn { color: #e74c3c; background: none; border: 1px solid #e74c3c; padding: 4px 8px; border-radius: 5px; cursor: pointer; font-size: 0.75rem; transition: all 0.2s; }
-        .del-btn:hover { background: #e74c3c; color: white; }
+        .del-btn { color: #e74c3c; background: none; border: 1px solid #e74c3c; padding: 4px 8px; border-radius: 5px; cursor: pointer; font-size: 0.75rem; }
         .empty-msg { padding: 40px; text-align: center; color: #a0aec0; }
 
-        /* 통계 대시보드 */
-        .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; padding-top: 20px; border-top: 1px dashed var(--border-color); }
-        .stat-card { background: #f8fafc; padding: 20px 15px; border-radius: 12px; border: 1px solid #e2e8f0; text-align: center; display: flex; flex-direction: column; justify-content: center; }
-        .stat-card span { display: block; font-size: 0.85rem; color: #64748b; margin-bottom: 10px; font-weight: 600; }
-        .stat-card strong { font-size: 1.6rem; color: var(--primary-color); font-weight: 800; }
-        .stat-card em { font-style: normal; font-size: 0.95rem; margin-left: 3px; color: #475569; }
+        /* 통계 요약 표 (장부 형식) */
+        .summary-wrapper { margin-top: 20px; padding-top: 10px; border-top: 1px dashed var(--border-color); }
+        .summary-table { width: 100%; border-collapse: collapse; background: #f8fafc; border: 1px solid var(--border-color); }
+        .summary-table th { background: #edf2f7; color: #4a5568; width: 30%; border: 1px solid var(--border-color); padding: 10px; font-size: 0.85rem; }
+        .summary-table td { background: #fff; width: 20%; border: 1px solid var(--border-color); padding: 10px; font-weight: bold; font-size: 1rem; color: var(--primary-color); }
+        .summary-table .unit { font-size: 0.8rem; color: #718096; font-weight: normal; margin-left: 4px; }
 
         @media print {
+            /* 브라우저 헤더(시간, 제목)를 제거하기 위해 페이지 마진 0 설정 */
+            @page {
+                margin: 0;
+            }
+
             .no-print { display: none !important; }
-            body { background: white; padding: 0; }
-            .container { max-width: 100%; box-shadow: none; border: none; padding: 0; }
-            header { margin-top: 0; }
-            th, td { border: 1px solid #000 !important; }
-            .dashboard { border-top: 1px solid #000; }
-            .stat-card { border: 1px solid #000; background: white; }
+            
+            /* 실제 인쇄 시 여백을 수동으로 조절 (브라우저 정보 가림) */
+            body { 
+                background: white; 
+                padding: 15mm 15mm; /* 상하좌우 여백 확보 */
+                margin: 0;
+            }
+            
+            .container { 
+                max-width: 100%; 
+                box-shadow: none; 
+                border: none; 
+                padding: 0; 
+                margin: 0; 
+            }
+            
+            header { margin-top: 0; padding-bottom: 10px; margin-bottom: 15px; }
+            
+            /* 통계 표 축소 */
+            .summary-table th, .summary-table td { 
+                padding: 5px !important; 
+                font-size: 0.85rem !important;
+                border: 1px solid #000 !important;
+            }
+            
+            /* 모든 테이블 테두리 강화 */
+            table, th, td { 
+                border: 1px solid #000 !important; 
+                color: #000 !important;
+            }
         }
     </style>
 </head>
@@ -109,7 +135,7 @@
         <div class="school-info" id="displaySchoolName">순천부영초등학교</div>
     </header>
 
-    <!-- 입력부 -->
+    <!-- 입력부 (최상단) -->
     <div class="input-card no-print">
         <div class="form-title">새로운 배출 기록 등록</div>
         <div class="grid-form">
@@ -159,16 +185,16 @@
         <div id="emptyMsg" class="empty-msg">기록이 없습니다.</div>
     </div>
 
-    <!-- 통계 대시보드 -->
-    <div class="dashboard">
-        <div class="stat-card">
-            <span>이번 달 배출 합계</span>
-            <strong id="monthTotal">0.0</strong><em>kg</em>
-        </div>
-        <div class="stat-card">
-            <span>올해 누적 합계</span>
-            <strong id="yearTotal">0.0</strong><em>kg</em>
-        </div>
+    <!-- 통계 요약 표 (장부 형식) -->
+    <div class="summary-wrapper">
+        <table class="summary-table">
+            <tr>
+                <th>이번 달 배출 합계</th>
+                <td><span id="monthTotal">0.0</span> <span class="unit">kg</span></td>
+                <th>올해 누적 합계</th>
+                <td><span id="yearTotal">0.0</span> <span class="unit">kg</span></td>
+            </tr>
+        </table>
     </div>
 </div>
 
